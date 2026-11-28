@@ -265,6 +265,15 @@ test("desktop session view filters history and compacts titles", () => {
     filterSessions(runs, "billing").map((run) => run.id),
     ["run-1"]
   );
+  assert.deepEqual(
+    filterSessions(runs, "", "blocked").map((run) => run.id),
+    ["run-2"]
+  );
+  assert.deepEqual(
+    filterSessions(runs, "desktop", "blocked").map((run) => run.id),
+    ["run-2"]
+  );
+  assert.deepEqual(filterSessions(runs, "billing", "blocked"), []);
   assert.equal(sessionTitle({ goal: "  Ship   the   session   page  " }), "Ship the session page");
   assert.equal(sessionTitle({ goal: "A".repeat(60) }), `${"A".repeat(39)}...`);
 });

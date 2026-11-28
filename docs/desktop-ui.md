@@ -29,7 +29,7 @@ The session page is the fastest path for daily use. It has a left session rail a
 Use it to:
 
 - Start a new session with `Ctrl+N`.
-- Search and load recent sessions.
+- Search and load recent sessions, or narrow the session rail to `running`, `blocked`, `rounds_exhausted`, or `done` runs.
 - Enter a goal in the composer and start a run.
 - Watch agent messages as they appear.
 - See the selected run's phase, project, team, blockers, latest handoff, and durable file buttons with availability details.

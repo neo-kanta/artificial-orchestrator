@@ -18,13 +18,14 @@ export function renderSessionView(elements, context, handlers = {}) {
     runHistory = [],
     selectedRunId = null,
     searchQuery = "",
+    phaseFilter = "",
     draftMode = false,
     processState = {},
     launchInput = {},
     notice = null
   } = context;
 
-  const visibleRuns = filterSessions(runHistory, searchQuery);
+  const visibleRuns = filterSessions(runHistory, searchQuery, phaseFilter);
   const selectedRun = draftMode ? null : run;
   const onSelectRun = handlers.onSelectRun ?? (() => {});
   const onOpenPath = handlers.onOpenPath ?? (() => {});
@@ -46,10 +47,13 @@ export function resizeComposer(textarea) {
   textarea.style.height = `${Math.min(textarea.scrollHeight, 142)}px`;
 }
 
-export function filterSessions(runs = [], query = "") {
+export function filterSessions(runs = [], query = "", phaseFilter = "") {
   const needle = String(query ?? "").trim().toLowerCase();
-  if (!needle) return runs;
+  const phase = String(phaseFilter ?? "").trim().toLowerCase();
+  if (!needle && !phase) return runs;
   return runs.filter((run) => {
+    if (phase && String(run.phase ?? "").toLowerCase() !== phase) return false;
+    if (!needle) return true;
     const haystack = [run.goal, run.phase, run.project?.name, run.org?.label, run.org?.id, run.startedAt, run.updatedAt]
       .filter(Boolean)
       .join(" ")

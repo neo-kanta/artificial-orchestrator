@@ -34,6 +34,7 @@ let agentRosterDirty = false;
 let selectedAgentId = null;
 let activeViewMode = storedViewMode();
 let sessionSearchQuery = "";
+let sessionPhaseFilter = "";
 let draftSession = false;
 let chatNotice = null;
 
@@ -65,6 +66,10 @@ function bindEvents() {
   }
   elements.sessionSearchInput.addEventListener("input", () => {
     sessionSearchQuery = elements.sessionSearchInput.value;
+    renderCurrentSessionView();
+  });
+  elements.sessionPhaseFilter.addEventListener("change", () => {
+    sessionPhaseFilter = elements.sessionPhaseFilter.value;
     renderCurrentSessionView();
   });
   elements.chatGoalInput.addEventListener("input", () => {
@@ -367,6 +372,7 @@ function renderCurrentSessionView() {
       runHistory: currentState?.runHistory ?? [],
       selectedRunId,
       searchQuery: sessionSearchQuery,
+      phaseFilter: sessionPhaseFilter,
       draftMode: draftSession,
       processState: currentProcessState,
       launchInput: launchInput(elements),
