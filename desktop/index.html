@@ -40,6 +40,16 @@
           <span class="nav-icon">?</span>
           <input id="session-search-input" type="search" autocomplete="off" placeholder="Search sessions..." />
         </label>
+        <label class="session-phase-filter">
+          <span class="nav-icon" aria-hidden="true">=</span>
+          <select id="session-phase-filter" aria-label="Filter sessions by run phase">
+            <option value="">All phases</option>
+            <option value="running">Running</option>
+            <option value="blocked">Blocked</option>
+            <option value="rounds_exhausted">Rounds exhausted</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
 
         <section class="session-group" aria-label="Pinned sessions">
           <div class="session-group-title">Pinned</div>

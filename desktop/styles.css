@@ -1673,6 +1673,28 @@ button.bottom-icon:hover,
   color: #8d8680;
 }
 
+.session-phase-filter {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  margin: 2px 0 4px;
+  padding: 0 8px;
+  color: #8d8680;
+}
+
+.session-phase-filter select {
+  min-width: 0;
+  height: 26px;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.62);
+  color: #625c56;
+  font: inherit;
+  font-size: 11px;
+  outline: 0;
+}
+
 .session-group {
   display: flex;
   min-height: 0;

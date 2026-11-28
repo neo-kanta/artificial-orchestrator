@@ -5,6 +5,7 @@ export const elements = {
   newSessionButtons: document.querySelectorAll("[data-new-session]"),
   sessionRefreshButton: document.querySelector("#session-refresh-button"),
   sessionSearchInput: document.querySelector("#session-search-input"),
+  sessionPhaseFilter: document.querySelector("#session-phase-filter"),
   sessionCount: document.querySelector("#session-count"),
   sessionList: document.querySelector("#session-list"),
   chatSessionTitle: document.querySelector("#chat-session-title"),
