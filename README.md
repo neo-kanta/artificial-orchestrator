@@ -66,6 +66,7 @@ From the desktop app you can:
 - Start a run for the selected project.
 - See active run and last run failure banners without opening terminal output.
 - Watch the latest transcript and phase updates while the run is active.
+- If polling durable run files temporarily fails, keep the last visible run state and use Refresh to retry; the session page shows the monitor error instead of silently hiding it.
 - Review phase, project/org context, blockers, latest handoff, and durable file buttons directly in the session page.
 - Use the Recovery Center to see blocked, running, done, or round-limited run guidance with prioritized next actions.
 - Browse recent durable runs for the selected project and reload an older run's transcript/status from its session files.

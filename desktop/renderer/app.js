@@ -1,6 +1,7 @@
 import { elements } from "./elements.js";
 import { renderSessionView, resizeComposer, setActiveView } from "./chat-view.js";
 import { projectNameFromPath } from "./project-name.js";
+import { initialMonitorRefreshState, monitorRefreshFailed, monitorRefreshNotice, monitorRefreshSucceeded } from "./monitor-refresh.js";
 import {
   checkedProviderIds,
   clearProjectForm,
@@ -36,6 +37,8 @@ let activeViewMode = storedViewMode();
 let sessionSearchQuery = "";
 let draftSession = false;
 let chatNotice = null;
+let monitorRefreshState = initialMonitorRefreshState();
+let refreshingLiveState = false;
 
 bindEvents();
 setViewMode(activeViewMode, false);
@@ -152,18 +155,22 @@ async function refreshState() {
 }
 
 async function refreshLiveState() {
-  if (!api) return;
-  const processState = await api.runProcess();
-  currentProcessState = processState;
-  if (processState.activeRun) {
-    currentWorkspace = processState.activeRun.workspace;
-    selectedSessionId = null;
-    draftSession = false;
-  }
-
-  if (!currentWorkspace) return;
-
+  if (!api || refreshingLiveState) return;
+  refreshingLiveState = true;
   try {
+    const processState = await api.runProcess();
+    currentProcessState = processState;
+    if (processState.activeRun) {
+      currentWorkspace = processState.activeRun.workspace;
+      selectedSessionId = null;
+      draftSession = false;
+    }
+
+    if (!currentWorkspace) {
+      monitorRefreshState = monitorRefreshSucceeded(monitorRefreshState);
+      return;
+    }
+
     const snapshot = await api.snapshot({ workspace: currentWorkspace, sessionId: selectedSessionId });
     if (snapshot) {
       if (currentState) currentState.run = snapshot;
@@ -175,11 +182,15 @@ async function refreshLiveState() {
     renderRunHistory(elements, runHistory, snapshot?.id ?? selectedSessionId, selectHistoryRun);
     renderRunVisualization(elements, snapshot ?? currentState?.run ?? null, runHistory, snapshot?.id ?? selectedSessionId, selectHistoryRun);
     if (!snapshot) selectedAgentId = renderAgentChat(elements, currentState?.run ?? null, selectedAgentId, selectAgentChat);
+    monitorRefreshState = monitorRefreshSucceeded(monitorRefreshState);
   } catch (error) {
-    if (processState.lastRunError) setMessage(elements, processState.lastRunError.message, true);
+    monitorRefreshState = monitorRefreshFailed(monitorRefreshState, error);
+    if (currentProcessState.lastRunError) setMessage(elements, currentProcessState.lastRunError.message, true);
+  } finally {
+    refreshingLiveState = false;
+    renderLaunchState();
+    renderCurrentSessionView();
   }
-  renderLaunchState();
-  renderCurrentSessionView();
 }
 
 async function selectProject(project) {
@@ -370,7 +381,7 @@ function renderCurrentSessionView() {
       draftMode: draftSession,
       processState: currentProcessState,
       launchInput: launchInput(elements),
-      notice: chatNotice
+      notice: chatNotice ?? monitorRefreshNotice(monitorRefreshState)
     },
     {
       onSelectRun: selectHistoryRun,

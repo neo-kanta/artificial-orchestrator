@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { filterSessions, sessionFileActions, sessionRunOverview, sessionTitle } from "../desktop/renderer/chat-view.js";
 import { launchActionLabel, launchSteps, launchSummary, selectedProviderNotice, validateLaunch } from "../desktop/renderer/launch-state.js";
 import { projectNameFromPath } from "../desktop/renderer/project-name.js";
+import { initialMonitorRefreshState, monitorRefreshFailed, monitorRefreshNotice, monitorRefreshSucceeded } from "../desktop/renderer/monitor-refresh.js";
 
 const project = {
   name: "demo",
@@ -237,6 +238,18 @@ test("desktop project browser infers a project name from the selected path", () 
   assert.equal(projectNameFromPath("C:\\Users\\kanta\\source\\repos\\ims-th-solution\\"), "ims-th-solution");
   assert.equal(projectNameFromPath("/home/kanta/work/demo"), "demo");
   assert.equal(projectNameFromPath(""), "");
+});
+
+test("desktop monitor refresh preserves visible data and gives a retryable failure notice", () => {
+  const ready = monitorRefreshSucceeded(initialMonitorRefreshState(), new Date("2026-11-30T03:15:00.000Z"));
+  const stale = monitorRefreshFailed(ready, new Error("Unable to read durable run files"), new Date("2026-11-30T03:16:00.000Z"));
+
+  assert.equal(stale.status, "stale");
+  assert.equal(stale.lastSuccessAt, "2026-11-30T03:15:00.000Z");
+  assert.equal(stale.error, "Unable to read durable run files");
+  assert.match(monitorRefreshNotice(stale).message, /Live monitor could not refresh/);
+  assert.match(monitorRefreshNotice(stale).message, /Use Refresh to retry/);
+  assert.equal(monitorRefreshNotice(monitorRefreshSucceeded(stale, new Date("2026-11-30T03:17:00.000Z"))), null);
 });
 
 test("desktop session view filters history and compacts titles", () => {

@@ -36,6 +36,8 @@ Use it to:
 
 The session page is intentionally compact. When you need to change projects, providers, permissions, or the full agent roster, switch to the Hierarchy page.
 
+The monitor polls durable run files while a session is open. If a refresh fails, the app keeps the last successfully displayed state, shows the refresh error, and lets you retry with Refresh. A refresh error does not imply the provider run has stopped; inspect the durable files and provider blocker state before retrying a run.
+
 ### Hierarchy Page
 
 The hierarchy page is the full operator view. It contains:
